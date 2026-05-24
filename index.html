@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Banff & the Canadian Rockies — 5-Day Itinerary</title>
+<meta name="description" content="Interactive 5-day itinerary across Banff, Lake Louise, the Icefields Parkway, and Yoho National Park." />
+
+<!-- Fonts: Fraunces (display serif) + DM Sans (body) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,400..600&family=DM+Sans:opsz,wght@9..40,300..700&display=swap" rel="stylesheet">
+
+<!-- Leaflet -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<style>
+:root {
+  --bg: #F4EFE3;
+  --bg-card: #FFFFFF;
+  --bg-warm: #EDE6D4;
+  --ink: #1C2521;
+  --ink-soft: #4A5650;
+  --muted: #8A8B85;
+  --rule: #DDD6C4;
+  --accent: #2E7D6D;
+  --accent-deep: #1F5B4F;
+  --warm: #B4763E;
+  --shadow-sm: 0 1px 2px rgba(28,37,33,0.04), 0 1px 3px rgba(28,37,33,0.06);
+  --shadow-md: 0 4px 12px rgba(28,37,33,0.06), 0 2px 4px rgba(28,37,33,0.04);
+  --shadow-lg: 0 12px 32px rgba(28,37,33,0.08), 0 4px 8px rgba(28,37,33,0.04);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--bg);
+  background-image:
+    radial-gradient(at 10% 0%, rgba(46,125,109,0.04) 0px, transparent 50%),
+    radial-gradient(at 95% 100%, rgba(180,118,62,0.04) 0px, transparent 50%);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---------- HERO ---------- */
+.hero {
+  padding: 80px 48px 56px;
+  max-width: 1400px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: 48px;
+  left: 48px;
+  width: 56px;
+  height: 1px;
+  background: var(--ink);
+}
+
+.hero .eyebrow {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  font-weight: 500;
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.hero .eyebrow .pill {
+  background: var(--ink);
+  color: var(--bg);
+  padding: 4px 10px;
+  border-radius: 2px;
+  letter-spacing: 0.18em;
+}
+
+.hero h1 {
+  font-family: 'Fraunces', serif;
+  font-weight: 350;
+  font-size: clamp(48px, 7vw, 96px);
+  line-height: 0.96;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin-bottom: 24px;
+  font-variation-settings: "opsz" 144;
+}
+
+.hero h1 em {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--accent-deep);
+}
+
+.hero .subtitle {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(17px, 1.6vw, 21px);
+  font-weight: 350;
+  font-style: italic;
+  color: var(--ink-soft);
+  max-width: 620px;
+  line-height: 1.45;
+  margin-bottom: 40px;
+}
+
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  border-top: 1px solid var(--rule);
+  padding-top: 24px;
+  margin-top: 8px;
+}
+
+.hero-meta .item {
+  padding: 6px 32px 6px 0;
+  border-right: 1px solid var(--rule);
+  margin-right: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hero-meta .item:last-child { border-right: 0; }
+
+.hero-meta .label {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.hero-meta .value {
+  font-family: 'Fraunces', serif;
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--ink);
+}
+
+/* ---------- DAY NAV ---------- */
+.day-nav-wrap {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 48px;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.day-nav {
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.day-nav::-webkit-scrollbar { display: none; }
+
+.day-nav button {
+  flex: 1;
+  min-width: 180px;
+  padding: 22px 16px;
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--rule);
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  text-align: left;
+  transition: all 0.25s ease;
+  position: relative;
+}
+
+.day-nav button:last-child { border-right: 0; }
+
+.day-nav button .num {
+  display: block;
+  font-family: 'Fraunces', serif;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+  font-weight: 400;
+}
+
+.day-nav button .name {
+  font-family: 'Fraunces', serif;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.day-nav button:hover {
+  background: var(--bg-warm);
+  color: var(--ink);
+}
+
+.day-nav button.active {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.day-nav button.active .num,
+.day-nav button.active .name { color: var(--bg); }
+
+.day-nav button.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--accent);
+}
+
+/* ---------- LAYOUT ---------- */
+.layout {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(380px, 480px) 1fr;
+  gap: 0;
+  min-height: 70vh;
+}
+
+/* ---------- STOPS PANEL ---------- */
+.stops-panel {
+  padding: 48px 40px 64px;
+  background: var(--bg);
+  border-right: 1px solid var(--rule);
+  overflow-y: auto;
+  max-height: 85vh;
+}
+
+.day-intro {
+  padding-bottom: 28px;
+  margin-bottom: 32px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.day-intro .label {
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent-deep);
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.day-intro h2 {
+  font-family: 'Fraunces', serif;
+  font-size: 32px;
+  font-weight: 350;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 12px;
+  line-height: 1.1;
+}
+
+.day-intro p {
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.stops-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stop {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 16px;
+  padding: 18px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  position: relative;
+  border: 1px solid transparent;
+  animation: fadeUp 0.5s ease backwards;
+}
+
+.stop:hover {
+  background: var(--bg-card);
+  border-color: var(--rule);
+}
+
+.stop.active {
+  background: var(--bg-card);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-md);
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.stop .time-col {
+  text-align: right;
+  border-right: 1px solid var(--rule);
+  padding-right: 16px;
+}
+
+.stop .time {
+  font-family: 'Fraunces', serif;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+  display: block;
+  line-height: 1.1;
+}
+
+.stop .duration {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 4px;
+  display: block;
+}
+
+.stop .content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stop .index-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent-deep);
+  font-weight: 600;
+}
+
+.stop .index-tag .dot {
+  width: 18px;
+  height: 18px;
+  background: var(--accent);
+  color: white;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 600;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.stop.highlight .index-tag {
+  color: var(--warm);
+}
+
+.stop.highlight .index-tag .dot {
+  background: var(--warm);
+}
+
+.stop h3 {
+  font-family: 'Fraunces', serif;
+  font-size: 18px;
+  font-weight: 450;
+  color: var(--ink);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.stop .notes {
+  font-size: 13px;
+  color: var(--ink-soft);
+  line-height: 1.55;
+  margin-top: 2px;
+}
+
+.stop .actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.stop .actions a {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-deep);
+  text-decoration: none;
+  font-weight: 600;
+  border-bottom: 1px solid var(--accent);
+  padding-bottom: 1px;
+  transition: color 0.2s;
+}
+
+.stop .actions a:hover { color: var(--warm); border-color: var(--warm); }
+
+/* ---------- MAP ---------- */
+.map-wrap {
+  position: relative;
+  background: var(--bg-warm);
+}
+
+#map {
+  height: 100%;
+  min-height: 600px;
+  width: 100%;
+}
+
+.map-overlay {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 500;
+  background: var(--bg-card);
+  padding: 14px 18px;
+  border-radius: 4px;
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--rule);
+  pointer-events: none;
+}
+
+.map-overlay .label {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+
+.map-overlay .day-name {
+  font-family: 'Fraunces', serif;
+  font-size: 16px;
+  font-weight: 450;
+  color: var(--ink);
+}
+
+/* Custom Leaflet markers */
+.custom-marker {
+  background: transparent;
+  border: none;
+}
+
+.marker-pin {
+  width: 32px;
+  height: 32px;
+  border-radius: 50% 50% 50% 0;
+  background: var(--accent);
+  transform: rotate(-45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid white;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  transition: transform 0.2s ease;
+}
+
+.marker-pin.highlight { background: var(--warm); }
+
+.marker-pin span {
+  transform: rotate(45deg);
+  color: white;
+  font-weight: 600;
+  font-size: 13px;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.marker-pin.active {
+  transform: rotate(-45deg) scale(1.25);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 4px;
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow-lg);
+  background: var(--bg-card);
+}
+
+.leaflet-popup-content {
+  margin: 16px 18px;
+  font-family: 'DM Sans', sans-serif;
+  min-width: 220px;
+}
+
+.leaflet-popup-content .popup-time {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent-deep);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.leaflet-popup-content .popup-title {
+  font-family: 'Fraunces', serif;
+  font-size: 18px;
+  font-weight: 450;
+  color: var(--ink);
+  line-height: 1.2;
+  margin-bottom: 8px;
+}
+
+.leaflet-popup-content .popup-notes {
+  font-size: 13px;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+
+.leaflet-popup-content a {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-deep);
+  text-decoration: none;
+  font-weight: 600;
+  border-bottom: 1px solid var(--accent);
+}
+
+.leaflet-popup-tip { background: var(--bg-card); border: 1px solid var(--rule); }
+
+/* ---------- ESSENTIALS ---------- */
+.essentials {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 80px 48px;
+  border-top: 1px solid var(--rule);
+}
+
+.essentials .section-label {
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent-deep);
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.essentials h2 {
+  font-family: 'Fraunces', serif;
+  font-weight: 350;
+  font-size: clamp(32px, 4vw, 52px);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 56px;
+  line-height: 1.05;
+  max-width: 720px;
+}
+
+.essentials h2 em {
+  font-style: italic;
+  color: var(--accent-deep);
+}
+
+.essentials-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.essential {
+  padding: 32px 32px 32px 0;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.essential:last-child { border-right: 0; }
+
+.essential .num {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 14px;
+  color: var(--accent-deep);
+  margin-bottom: 18px;
+  display: block;
+}
+
+.essential h3 {
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  font-weight: 450;
+  color: var(--ink);
+  margin-bottom: 12px;
+  letter-spacing: -0.01em;
+}
+
+.essential p {
+  font-size: 14px;
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+
+.essential p strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---------- FOOTER ---------- */
+footer {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 48px 48px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+footer .credit {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+footer .meta {
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 960px) {
+  .hero { padding: 56px 24px 40px; }
+  .hero::before { left: 24px; top: 32px; }
+  .day-nav-wrap { padding: 0; }
+  .day-nav { padding: 0 8px; }
+  .day-nav button { min-width: 140px; padding: 16px 14px; }
+  .day-nav button .name { font-size: 15px; }
+  .layout { grid-template-columns: 1fr; }
+  .stops-panel { max-height: none; border-right: 0; border-bottom: 1px solid var(--rule); padding: 32px 24px 48px; }
+  #map { min-height: 480px; }
+  .map-wrap { order: -1; }
+  .essentials { padding: 56px 24px; }
+  .essential { padding: 28px 24px 28px 0; }
+  footer { padding: 32px 24px; }
+  .hero-meta .item { padding: 6px 20px 6px 0; margin-right: 20px; }
+}
+
+@media (max-width: 600px) {
+  .hero h1 { font-size: 44px; }
+  .hero-meta { flex-direction: column; gap: 14px; }
+  .hero-meta .item { border-right: 0; padding-right: 0; margin-right: 0; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
+  .hero-meta .item:last-child { border-bottom: 0; padding-bottom: 0; }
+}
+
+/* Subtle topographic background for hero */
+.hero {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3Cpattern id='t' x='0' y='0' width='100' height='100' patternUnits='userSpaceOnUse'%3E%3Cpath d='M0,50 Q25,30 50,50 T100,50' fill='none' stroke='%231C2521' stroke-width='0.15' opacity='0.06'/%3E%3Cpath d='M0,60 Q25,40 50,60 T100,60' fill='none' stroke='%231C2521' stroke-width='0.15' opacity='0.05'/%3E%3Cpath d='M0,70 Q25,50 50,70 T100,70' fill='none' stroke='%231C2521' stroke-width='0.15' opacity='0.04'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23t)'/%3E%3C/svg%3E");
+}
+</style>
+</head>
+
+<body>
+
+<header class="hero">
+  <div class="eyebrow">
+    <span class="pill">5-Day Itinerary</span>
+    <span>Canadian Rockies · Summer 2026</span>
+  </div>
+  <h1>Banff &amp; the<br/><em>Canadian Rockies</em></h1>
+  <p class="subtitle">From Calgary, across the Icefields Parkway, into Yoho — and back through Banff for one last sunset.</p>
+  <div class="hero-meta">
+    <div class="item">
+      <span class="label">Days</span>
+      <span class="value">5</span>
+    </div>
+    <div class="item">
+      <span class="label">Stops</span>
+      <span class="value">22</span>
+    </div>
+    <div class="item">
+      <span class="label">Distance</span>
+      <span class="value">~850 km</span>
+    </div>
+    <div class="item">
+      <span class="label">Base</span>
+      <span class="value">Banff, AB</span>
+    </div>
+  </div>
+</header>
+
+<div class="day-nav-wrap">
+  <nav class="day-nav" id="day-nav"></nav>
+</div>
+
+<main class="layout">
+  <aside class="stops-panel" id="stops-panel"></aside>
+  <div class="map-wrap">
+    <div class="map-overlay">
+      <div class="label">Now Viewing</div>
+      <div class="day-name" id="map-day-label">Day 1</div>
+    </div>
+    <div id="map"></div>
+  </div>
+</main>
+
+<section class="essentials">
+  <div class="section-label">Before You Go</div>
+  <h2>Five things to <em>book or pack</em> right now.</h2>
+  <div class="essentials-grid">
+    <div class="essential">
+      <span class="num">01</span>
+      <h3>Moraine Lake shuttle</h3>
+      <p>Private vehicles are <strong>banned</strong>. Reserve a Parks Canada shuttle at <strong>reservation.pc.gc.ca</strong> 2–4 weeks ahead. Without this, Day 2 doesn't happen.</p>
+    </div>
+    <div class="essential">
+      <span class="num">02</span>
+      <h3>Parks Canada pass</h3>
+      <p>Required for the entire trip. Buy a Discovery Pass at YYC or the park gate. Covers Banff, Yoho, and Jasper. ~$11 CAD/day or ~$75 annual.</p>
+    </div>
+    <div class="essential">
+      <span class="num">03</span>
+      <h3>Grizzly House reservation</h3>
+      <p>Closed Tuesdays. Reserve <strong>weeks ahead</strong>. One of the most booked tables in Banff. Three Bears Brewery is the casual fallback.</p>
+    </div>
+    <div class="essential">
+      <span class="num">04</span>
+      <h3>Banff Gondola tickets</h3>
+      <p>Buy online — walk-up is more expensive and timed slots sell out. Day 4, 1:00 PM window.</p>
+    </div>
+    <div class="essential">
+      <span class="num">05</span>
+      <h3>Layers, always</h3>
+      <p>Alpine zones can drop below 5°C even in July. Real shoes for Johnston Canyon's catwalks. Swimsuit + flip-flops for the hot springs. Rain shell.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="credit">Built for the trip — <em>biagdev.github.io</em></div>
+  <div class="meta">Tap any pin or stop · Press &darr; to scroll</div>
+</footer>
+
+<script>
+/* =====================================================
+   ITINERARY DATA
+   ===================================================== */
+const ITINERARY = [
+  {
+    day: 1,
+    title: "Arrival & Banff Town",
+    subtitle: "Day 1",
+    narrative: "Land at Calgary, drive 90 minutes west into the mountains, settle in, then ease into Banff with a town stroll and a sunset payoff at Vermilion Lakes.",
+    stops: [
+      {
+        time: "10:00 AM", duration: "1h 30m",
+        name: "Calgary International Airport",
+        lat: 51.1216526, lng: -114.00805,
+        notes: "Land, pick up rental car. Drive west on Hwy 1 — 90 min to Banff. Gas up before leaving Calgary; it's cheaper outside the park.",
+        mapsUrl: "https://www.google.com/maps/place/?q=place_id:ChIJdzv2ew9kcVMRV3S8XB-H6ds"
+      },
+      {
+        time: "2:00 PM", duration: "1h 30m",
+        name: "Banff Avenue",
+        lat: 51.1822712, lng: -115.5654527,
+        notes: "Stand at the north end and look south — Cascade Mountain frames the entire street. Classic Banff shot. Grab a beavertail or coffee while you wander.",
+        mapsUrl: "https://www.google.com/maps/place/?q=place_id:EhxCYW5mZiBBdmUsIEJhbmZmLCBBQiwgQ2FuYWRhIi4qLAoUChIJgfnRsK7LcFMRgMt5GT6SKKASFAoSCf1KDJFFynBTEWOUrNq-rq_K"
+      },
+      {
+        time: "3:45 PM", duration: "45m",
+        name: "Bow Falls Viewpoint",
+        lat: 51.1657489, lng: -115.5600964,
+        notes: "Short walk from the Banff Springs Hotel. Take the staircase up for the higher viewpoint — most people skip it and miss the better angle.",
+        mapsUrl: "https://www.google.com/maps/place/?q=place_id:ChIJBRcYXTrKcFMRjCbeJoermuk"
+      },
+      {
+        time: "4:45 PM", duration: "1h",
+        name: "Cascade of Time Garden",
+        lat: 51.171379, lng: -115.5717516,
+        notes: "Quiet, free, often empty. Tiered gardens behind the old stone Park Administration building. Closes at 11 PM.",
+        mapsUrl: "https://www.google.com/maps/place/?q=place_id:ChIJHX8xRUfKcFMRfyvAhgminoI"
+      },
+      {
+        time: "7:30 PM", duration: "1h 30m",
+        name: "Vermilion Lakes",
+        highlight: true,
+        lat: 51.1807714, lng: -115.5941734,
+        notes: "Sunset spot. Drive the full Vermilion Lakes Drive to the end — 3 pullouts, each with reflections of Mt. Rundle. Arrive 45 min before sunset for the pink hour.",
+        mapsUrl: "https://www.google.com/maps/place/?q=place_id:ChIJXQKMFWfKcFMRV5hcx6IWLog"
+      }
+    ]
+  },
+  {
+    day: 2,
+    title: "Iconic Lakes",
+    subtitle: "Day 2",
+    narrative: "The big one. Lake Louise parking fills by 6 AM in summer — be early or pre-book a shuttle. Moraine is shuttle-only now (no private vehicles), so reservations are non-negotiable.",
+    stops: [
+      {
+        time: "6:00 AM", duration: "1h",
+        name: "Lake Louise",
+        highlight: true,
+        lat: 51.4253705, lng: -116.1772552,
+        notes: "Sunrise here. First light hits Victoria Glacier and the lake glows. Walk the lakeshore path to the far end for the cleanest angle.",
+        mapsUrl: "https://www.google.com/maps/place/?q=place_id:ChIJEc7hoChdd1MR5rxlY3s8Nzw"
+      },
+      {
+        time: "7:30 AM", duration: "3h",
+        name: "Lake Agnes Tea House",
+        lat: 51.4167172, lng: -116.244223,
+        notes: "3.5 km hike, ~400m elevation. Allow 1.5 hr up. Tea + scones at the top — CASH ONLY. Continue 1.6 km past it to Little Beehive for panoramic Bow Valley views.",
+        mapsUrl: "https://www.google.com/maps/place/?q=place_id:ChIJwzL2ELtCd1MR4hZmKuM-T5M"
+      },
+      {
+        time: "2:00 PM", duration: "2h",
+        name: "Moraine Lake — Rockpile Trail",
+        highlight: true,
+        lat: 51.3282264, lng: -116.1795041,
+        notes: "The 'Twenty Dollar View.' Shuttle from Lake Louise Park & Ride only — book in advance. Short steep climb to the top, then linger.",
+        mapsUrl: "https://www.google.com/maps/place/?q=place_id:ChIJ65IyW41bd1MR46klS5jjxww"
+      },
+      {
+        time: "6:00 PM", duration: "1h 30m",
+        name: "Fairmont Chateau Lake Louise",
+        lat: 51.417719, lng: -116.216882,
+        notes: "Wind down at the Lakeview Lounge or Walliser Stube. Lake-facing windows, century-old hotel atmosphere. Dress is smart casual.",
+        mapsUrl: "https://www.google.com/maps/place/?q=place_id:ChIJNZqvCRJdd1MRBBS7Nem5IEQ"
+      }
+    ]
+  },
+  {
+    day: 3,
+    title: "Icefields Parkway",
+    subtitle: "Day 3",
+    narrative: "One of the most scenic drives on Earth — Hwy 93N. Fuel up in Lake Louise (last cheap gas), pack snacks, start early. Full drive to the glacier is ~2.5 hrs one way. No cell service for most of it.",
+    stops: [
+      {
+        time: "8:30 AM", duration: "30m",
+        name: "Bow Lake",
+        lat: 51.6738, lng: -116.4537,
+        notes: "Quick stop. Pull into Num-Ti-Jah Lodge, walk 2 min to the shore. Crowfoot Glacier sits across the lake — perfect mirror reflections on calm mornings.",
+        mapsUrl: "https://www.google.com/maps/search/?api=1&query=Bow+Lake+Icefields+Parkway"
+      },
+      {
+        time: "9:30 AM", duration: "1h",
+        name: "Peyto Lake Viewpoint",
+        highlight: true,
+        lat: 51.7171414, lng: -116.507574,
+        notes: "Park at Bow Summit lot. 15-min paved uphill walk to the lookout. Wolf-head shape of the lake. Side trail goes a bit higher for fewer crowds.",
+        mapsUrl: "https://www.google.com/maps/place/?q=place_id:ChIJj0aQjDp5d1MRAYYPqt0_UQI"
+      },
+      {
+        time: "11:30 AM", duration: "45m",
+        name: "Mistaya Canyon",
+        lat: 51.9412558, lng: -116.7176194,
+        notes: "10-min walk down to the canyon bridge. Deep limestone chasm with turquoise water carving through. Coming back up is the only real effort.",
+        mapsUrl: "https://www.google.com/maps/place/?q=place_id:ChIJMZPRYiWPd1MRh9OuX2pnf_w"
+      },
+      {
+        time: "1:30 PM", duration: "2h",
+        name: "Athabasca Glacier",
+        highlight: true,
+        lat: 52.1897234, lng: -117.2578206,
+        notes: "Furthest point — turnaround spot. Toe of the Glacier walk is free (~30 min). The Ice Explorer bus tour is paid and impressive. Allow 2.5 hrs to drive back.",
+        mapsUrl: "https://www.google.com/maps/place/?q=place_id:ChIJVaomLeX-d1MRZ9IZJSjcXTw"
+      }
+    ]
+  },
+  {
+    day: 4,
+    title: "Canyons & High Altitudes",
+    subtitle: "Day 4",
+    narrative: "Mixed pacing — a forest hike, a mountaintop, then a soak. Johnston Canyon gets packed by 10 AM, so be there by 8. Buy gondola tickets online in advance.",
+    stops: [
+      {
+        time: "8:00 AM", duration: "3h",
+        name: "Johnston Canyon",
+        highlight: true,
+        lat: 51.2455293, lng: -115.8398977,
+        notes: "Catwalks bolted into the canyon walls. Lower Falls 1.1 km (30 min), Upper Falls 2.7 km (1 hr) — do both. If you have stamina, push another 3 km to the Ink Pots.",
+        mapsUrl: "https://www.google.com/maps/place/?q=place_id:ChIJX565eApMd1MREyrG4XF73ww"
+      },
+      {
+        time: "1:00 PM", duration: "2h 30m",
+        name: "Banff Gondola — Sulphur Mountain",
+        lat: 51.1479321, lng: -115.555465,
+        notes: "8-min ride to 2,281m. Walk the boardwalk ridge to Sanson's Peak — 1 km each way, 360° views. Skip the on-site lunch, it's overpriced.",
+        mapsUrl: "https://www.google.com/maps/place/?q=place_id:ChIJoXKdCWPJcFMRifTm8zB9kek"
+      },
+      {
+        time: "4:00 PM", duration: "2h",
+        name: "Banff Upper Hot Springs",
+        lat: 51.1507689, lng: -115.5609914,
+        notes: "Two minutes from the gondola base. 40°C mineral water with mountain views. Bring flip-flops; rent towel/suit on-site if needed.",
+        mapsUrl: "https://www.google.com/maps/place/?q=place_id:ChIJY_1__x_KcFMRZsdws-Mivvs"
+      }
+    ]
+  },
+  {
+    day: 5,
+    title: "Yoho & Farewell",
+    subtitle: "Day 5",
+    narrative: "Cross into BC for two of the most underrated stops in the Rockies, then loop back for a final golden-hour drive past local lakes and end at a Banff dinner spot.",
+    stops: [
+      {
+        time: "9:00 AM", duration: "2h",
+        name: "Emerald Lake",
+        highlight: true,
+        lat: 51.4434375, lng: -116.5307693,
+        notes: "40 min west of Lake Louise. Bright green water, red canoes for rent (~$100/hr — much cheaper than Moraine). Easy 5 km loop around the shoreline.",
+        mapsUrl: "https://www.google.com/maps/place/?q=place_id:ChIJ21xUfDnfeVMRuTTXtIuOxP0"
+      },
+      {
+        time: "11:30 AM", duration: "1h 30m",
+        name: "Takakkaw Falls",
+        highlight: true,
+        lat: 51.5000595, lng: -116.4741267,
+        notes: "384m drop — one of Canada's tallest. Road in has tight switchbacks (no trailers/RVs). Short walk from parking. Get close enough to feel the mist.",
+        mapsUrl: "https://www.google.com/maps/place/?q=place_id:ChIJDUphg0tid1MR62iSiRhXJK0"
+      },
+      {
+        time: "3:30 PM", duration: "1h",
+        name: "Lake Minnewanka",
+        lat: 51.2640686, lng: -115.3745674,
+        notes: "Biggest lake in Banff NP. Boat cruises run hourly if you want one. Wildlife: bighorn sheep often graze near the road.",
+        mapsUrl: "https://www.google.com/maps/place/?q=place_id:ChIJzf76jpTScFMRxn5ES4dIhWQ"
+      },
+      {
+        time: "4:45 PM", duration: "45m",
+        name: "Two Jack Lake",
+        lat: 51.2280476, lng: -115.4965834,
+        notes: "Right next door to Minnewanka. Quieter, with Mt. Rundle reflections. Great final-day photo before dinner.",
+        mapsUrl: "https://www.google.com/maps/place/?q=place_id:ChIJgyi2Eo7McFMRt6xDR_Ig5R4"
+      },
+      {
+        time: "7:00 PM", duration: "2h",
+        name: "The Grizzly House",
+        highlight: true,
+        lat: 51.1770725, lng: -115.5710649,
+        notes: "Farewell dinner. Fondue + hot-stone game meats (bison, elk, venison). Quirky 1960s vibe. RESERVATIONS REQUIRED. Closed Tuesdays. Alt: Three Bears Brewery.",
+        mapsUrl: "https://www.google.com/maps/place/?q=place_id:ChIJJ-Hz5UXKcFMRfYXnCkeIR_o"
+      }
+    ]
+  }
+];
+
+/* =====================================================
+   MAP SETUP
+   ===================================================== */
+const map = L.map('map', {
+  center: [51.6, -116.2],
+  zoom: 8,
+  zoomControl: true,
+  scrollWheelZoom: true
+});
+
+// OpenTopoMap shows terrain beautifully for mountain trips
+L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+  maxZoom: 17,
+  attribution: 'Map data: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="http://viewfinderpanoramas.org">SRTM</a> | Map style: © <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>)'
+}).addTo(map);
+
+let currentDay = 1;
+let markers = [];
+let routeLine = null;
+
+function makeMarker(stop, index, isHighlight) {
+  const icon = L.divIcon({
+    className: 'custom-marker',
+    html: `<div class="marker-pin${isHighlight ? ' highlight' : ''}" data-idx="${index}"><span>${index + 1}</span></div>`,
+    iconSize: [32, 32],
+    iconAnchor: [16, 32],
+    popupAnchor: [0, -32]
+  });
+  return L.marker([stop.lat, stop.lng], { icon });
+}
+
+function popupContent(stop) {
+  return `
+    <div class="popup-time">${stop.time} · ${stop.duration}</div>
+    <div class="popup-title">${stop.name}</div>
+    <div class="popup-notes">${stop.notes}</div>
+    <a href="${stop.mapsUrl}" target="_blank" rel="noopener">Open in Google Maps →</a>
+  `;
+}
+
+function renderDay(dayNum) {
+  currentDay = dayNum;
+  const day = ITINERARY.find(d => d.day === dayNum);
+
+  // Clear existing markers + route
+  markers.forEach(m => map.removeLayer(m));
+  markers = [];
+  if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
+
+  // Add markers
+  const latLngs = [];
+  day.stops.forEach((stop, i) => {
+    const marker = makeMarker(stop, i, stop.highlight);
+    marker.bindPopup(popupContent(stop));
+    marker.on('click', () => focusStop(i));
+    marker.addTo(map);
+    markers.push(marker);
+    latLngs.push([stop.lat, stop.lng]);
+  });
+
+  // Add route line (dashed)
+  routeLine = L.polyline(latLngs, {
+    color: '#2E7D6D',
+    weight: 2,
+    opacity: 0.55,
+    dashArray: '4 6'
+  }).addTo(map);
+
+  // Fit bounds
+  map.fitBounds(L.latLngBounds(latLngs), { padding: [60, 60], maxZoom: 12 });
+
+  // Update sidebar
+  renderStops(day);
+
+  // Update map overlay
+  document.getElementById('map-day-label').textContent = `Day ${day.day} — ${day.title}`;
+}
+
+function renderStops(day) {
+  const panel = document.getElementById('stops-panel');
+  panel.innerHTML = `
+    <div class="day-intro">
+      <div class="label">${day.subtitle}</div>
+      <h2>${day.title}</h2>
+      <p>${day.narrative}</p>
+    </div>
+    <div class="stops-list" id="stops-list">
+      ${day.stops.map((stop, i) => `
+        <div class="stop${stop.highlight ? ' highlight' : ''}" data-idx="${i}" style="animation-delay:${i * 60}ms">
+          <div class="time-col">
+            <span class="time">${stop.time}</span>
+            <span class="duration">${stop.duration}</span>
+          </div>
+          <div class="content">
+            <span class="index-tag"><span class="dot">${i + 1}</span> Stop ${i + 1}${stop.highlight ? ' · Highlight' : ''}</span>
+            <h3>${stop.name}</h3>
+            <p class="notes">${stop.notes}</p>
+            <div class="actions">
+              <a href="${stop.mapsUrl}" target="_blank" rel="noopener">Directions →</a>
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  // Wire up click handlers
+  panel.querySelectorAll('.stop').forEach(el => {
+    el.addEventListener('click', (e) => {
+      if (e.target.tagName === 'A') return;
+      focusStop(parseInt(el.dataset.idx, 10));
+    });
+  });
+}
+
+function focusStop(idx) {
+  // Highlight active stop
+  document.querySelectorAll('.stop').forEach(el => el.classList.remove('active'));
+  const stopEl = document.querySelector(`.stop[data-idx="${idx}"]`);
+  if (stopEl) {
+    stopEl.classList.add('active');
+    stopEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  // Fly to marker + open popup
+  const marker = markers[idx];
+  if (marker) {
+    map.flyTo(marker.getLatLng(), 13, { duration: 0.8 });
+    setTimeout(() => marker.openPopup(), 850);
+  }
+}
+
+/* =====================================================
+   DAY NAV
+   ===================================================== */
+function renderDayNav() {
+  const nav = document.getElementById('day-nav');
+  nav.innerHTML = ITINERARY.map(d => `
+    <button data-day="${d.day}" class="${d.day === 1 ? 'active' : ''}">
+      <span class="num">Day ${d.day}</span>
+      <span class="name">${d.title}</span>
+    </button>
+  `).join('');
+
+  nav.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      nav.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderDay(parseInt(btn.dataset.day, 10));
+    });
+  });
+}
+
+/* =====================================================
+   INIT
+   ===================================================== */
+renderDayNav();
+renderDay(1);
+</script>
+
+</body>
+</html>

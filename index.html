@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#1C2521" />
 <title>Banff & the Canadian Rockies — 5-Day Itinerary</title>
 <meta name="description" content="Interactive 5-day itinerary across Banff, Lake Louise, the Icefields Parkway, and Yoho National Park." />
 
@@ -32,7 +33,7 @@
   --shadow-lg: 0 12px 32px rgba(28,37,33,0.08), 0 4px 8px rgba(28,37,33,0.04);
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
 html { scroll-behavior: smooth; }
 
@@ -166,7 +167,11 @@ body {
   gap: 0;
   overflow-x: auto;
   scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
 }
+
+.day-nav button { scroll-snap-align: start; }
 
 .day-nav::-webkit-scrollbar { display: none; }
 
@@ -645,27 +650,54 @@ footer .meta {
 
 /* ---------- RESPONSIVE ---------- */
 @media (max-width: 960px) {
-  .hero { padding: 56px 24px 40px; }
+  .hero { padding: 56px 24px 36px; padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right)); }
   .hero::before { left: 24px; top: 32px; }
-  .day-nav-wrap { padding: 0; }
+  .hero h1 { margin-bottom: 18px; }
+  .hero .subtitle { margin-bottom: 28px; }
+  .day-nav-wrap { padding: 0; position: sticky; top: 0; z-index: 600; background: var(--bg); }
   .day-nav { padding: 0 8px; }
-  .day-nav button { min-width: 140px; padding: 16px 14px; }
-  .day-nav button .name { font-size: 15px; }
+  .day-nav button { min-width: 132px; padding: 14px 14px; }
+  .day-nav button .num { font-size: 11px; margin-bottom: 2px; }
+  .day-nav button .name { font-size: 14px; }
   .layout { grid-template-columns: 1fr; }
-  .stops-panel { max-height: none; border-right: 0; border-bottom: 1px solid var(--rule); padding: 32px 24px 48px; }
-  #map { min-height: 480px; }
-  .map-wrap { order: -1; }
-  .essentials { padding: 56px 24px; }
-  .essential { padding: 28px 24px 28px 0; }
-  footer { padding: 32px 24px; }
+  .stops-panel { max-height: none; border-right: 0; border-top: 1px solid var(--rule); padding: 28px 20px 40px; padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
+  .stop { padding: 14px 10px; grid-template-columns: 48px 1fr; gap: 12px; }
+  .stop .time-col { padding-right: 12px; }
+  .day-intro h2 { font-size: 28px; }
+  #map { min-height: 360px; height: 55vh; max-height: 520px; }
+  .map-wrap { order: -1; position: relative; }
+  .map-overlay { top: 12px; left: 12px; padding: 10px 14px; }
+  .map-overlay .day-name { font-size: 14px; }
+  .leaflet-popup-content { min-width: 0; margin: 14px 16px; max-width: 78vw; }
+  .essentials { padding: 56px 24px; padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right)); }
+  .essentials h2 { margin-bottom: 36px; }
+  .essential { padding: 28px 0; border-right: 0; }
+  footer { padding: 28px 24px calc(28px + env(safe-area-inset-bottom)); flex-direction: column; align-items: flex-start; gap: 12px; text-align: left; }
   .hero-meta .item { padding: 6px 20px 6px 0; margin-right: 20px; }
 }
 
 @media (max-width: 600px) {
-  .hero h1 { font-size: 44px; }
-  .hero-meta { flex-direction: column; gap: 14px; }
-  .hero-meta .item { border-right: 0; padding-right: 0; margin-right: 0; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
-  .hero-meta .item:last-child { border-bottom: 0; padding-bottom: 0; }
+  .hero { padding-top: 44px; padding-bottom: 28px; }
+  .hero::before { top: 24px; }
+  .hero .eyebrow { font-size: 10px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+  .hero h1 { font-size: clamp(38px, 11vw, 52px); line-height: 1.0; }
+  .hero .subtitle { font-size: 16px; margin-bottom: 24px; }
+  .hero-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding-top: 18px; }
+  .hero-meta .item { border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 14px 16px 14px 0; margin-right: 0; }
+  .hero-meta .item:nth-child(2n) { border-right: 0; padding-right: 0; }
+  .hero-meta .item:nth-last-child(-n+2) { border-bottom: 0; padding-bottom: 0; }
+  .day-nav button { min-width: 118px; padding: 12px 12px; }
+  .day-nav button .name { font-size: 13px; }
+  #map { min-height: 320px; height: 52vh; }
+  .day-intro { padding-bottom: 20px; margin-bottom: 22px; }
+  .day-intro h2 { font-size: 24px; }
+  .day-intro p { font-size: 13.5px; }
+  .stop h3 { font-size: 16.5px; }
+  .stop .notes { font-size: 12.5px; }
+  .essentials { padding: 48px 20px; }
+  .essentials h2 { font-size: clamp(28px, 7vw, 36px); margin-bottom: 28px; }
+  .essential { padding: 24px 0; }
+  .essential h3 { font-size: 19px; }
 }
 
 /* Subtle topographic background for hero */
@@ -1075,18 +1107,22 @@ function renderStops(day) {
 }
 
 function focusStop(idx) {
-  // Highlight active stop
+  const isMobile = window.matchMedia('(max-width: 960px)').matches;
   document.querySelectorAll('.stop').forEach(el => el.classList.remove('active'));
   const stopEl = document.querySelector(`.stop[data-idx="${idx}"]`);
   if (stopEl) {
     stopEl.classList.add('active');
-    stopEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (!isMobile) stopEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
-  // Fly to marker + open popup
   const marker = markers[idx];
   if (marker) {
-    map.flyTo(marker.getLatLng(), 13, { duration: 0.8 });
-    setTimeout(() => marker.openPopup(), 850);
+    if (isMobile) {
+      document.querySelector('.map-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => { map.invalidateSize(); map.flyTo(marker.getLatLng(), 13, { duration: 0.8 }); setTimeout(() => marker.openPopup(), 850); }, 350);
+    } else {
+      map.flyTo(marker.getLatLng(), 13, { duration: 0.8 });
+      setTimeout(() => marker.openPopup(), 850);
+    }
   }
 }
 
@@ -1116,6 +1152,13 @@ function renderDayNav() {
    ===================================================== */
 renderDayNav();
 renderDay(1);
+
+let resizeT;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeT);
+  resizeT = setTimeout(() => map.invalidateSize(), 150);
+});
+window.addEventListener('orientationchange', () => setTimeout(() => map.invalidateSize(), 250));
 </script>
 
 </body>
